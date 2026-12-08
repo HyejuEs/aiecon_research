@@ -1,0 +1,581 @@
+[
+  {
+    "id": "edu_loans_25k",
+    "category": "education",
+    "lens": "disruption",
+    "text": "You graduate with $25,000 in student loans.",
+    "effect": {
+      "type": "fixed",
+      "amount": -25000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasDegree": true
+    },
+    "setsFlags": {
+      "hasDegree": true,
+      "hasLoans": true
+    }
+  },
+  {
+    "id": "edu_full_scholarship",
+    "category": "education",
+    "lens": "support",
+    "text": "You receive a full scholarship for college.",
+    "effect": {
+      "type": "fixed",
+      "amount": 20000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasDegree": true
+    }
+  },
+  {
+    "id": "edu_drop_out",
+    "category": "education",
+    "lens": "disruption",
+    "text": "You drop out before finishing your degree.",
+    "effect": {
+      "type": "fixed",
+      "amount": -10000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasDegree": true
+    }
+  },
+  {
+    "id": "edu_grad_school",
+    "category": "education",
+    "lens": "disruption",
+    "text": "You attend graduate school (-$30,000 now; -$10,000 each turn after).",
+    "effect": {
+      "type": "multiStage",
+      "initialAmount": -30000,
+      "followUpAmount": -10000
+    },
+    "status": "approved",
+    "requires": {
+      "hasDegree": true
+    }
+  },
+  {
+    "id": "edu_stem_degree",
+    "category": "education",
+    "lens": "opportunity",
+    "text": "You earn a STEM degree and land a high-demand job.",
+    "effect": {
+      "type": "fixed",
+      "amount": 25000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasDegree": true
+    },
+    "setsFlags": {
+      "hasDegree": true,
+      "employed": true
+    }
+  },
+  {
+    "id": "edu_switch_majors",
+    "category": "education",
+    "lens": "disruption",
+    "text": "You switch majors twice and delay graduation.",
+    "effect": {
+      "type": "fixed",
+      "amount": -5000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasDegree": true
+    }
+  },
+  {
+    "id": "edu_community_college",
+    "category": "education",
+    "lens": "opportunity",
+    "text": "You start at a community college and transfer later, saving tuition.",
+    "effect": {
+      "type": "fixed",
+      "amount": 5000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasDegree": true
+    }
+  },
+  {
+    "id": "edu_short_training",
+    "category": "education",
+    "lens": "opportunity",
+    "text": "You complete a short-term training program with minimal debt.",
+    "effect": {
+      "type": "fixed",
+      "amount": 10000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "career_stable_job",
+    "category": "career",
+    "lens": "opportunity",
+    "text": "You get a stable job with benefits.",
+    "effect": {
+      "type": "fixed",
+      "amount": 15000
+    },
+    "blocksIf": {
+      "employed": true
+    },
+    "setsFlags": {
+      "employed": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "career_unemployment",
+    "category": "career",
+    "lens": "disruption",
+    "text": "You experience six months of unemployment.",
+    "effect": {
+      "type": "fixed",
+      "amount": -10000
+    },
+    "requires": {
+      "employed": true
+    },
+    "setsFlags": {
+      "employed": false
+    },
+    "status": "approved"
+  },
+  {
+    "id": "career_business_success",
+    "category": "career",
+    "lens": "opportunity",
+    "text": "You start a business, and it succeeds.",
+    "effect": {
+      "type": "fixed",
+      "amount": 20000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "ownsBusiness": true
+    },
+    "setsFlags": {
+      "ownsBusiness": true
+    }
+  },
+  {
+    "id": "career_business_fail",
+    "category": "career",
+    "lens": "disruption",
+    "text": "You start a business, and it fails.",
+    "effect": {
+      "type": "fixed",
+      "amount": -15000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "ownsBusiness": true
+    },
+    "setsFlags": {
+      "ownsBusiness": false
+    }
+  },
+  {
+    "id": "career_promotion",
+    "category": "career",
+    "lens": "opportunity",
+    "text": "You receive a promotion and a 20% raise.",
+    "effect": {
+      "type": "multiplier",
+      "factor": 1.2
+    },
+    "requires": {
+      "employed": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "career_gig_jobs",
+    "category": "career",
+    "lens": "disruption",
+    "text": "You work part-time gig jobs without benefits.",
+    "effect": {
+      "type": "fixed",
+      "amount": -5000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "employed": true
+    }
+  },
+  {
+    "id": "career_downsizing",
+    "category": "career",
+    "lens": "disruption",
+    "text": "Your company downsizes, and you lose your job.",
+    "effect": {
+      "type": "fixed",
+      "amount": -15000
+    },
+    "requires": {
+      "employed": true
+    },
+    "setsFlags": {
+      "employed": false
+    },
+    "status": "approved"
+  },
+  {
+    "id": "career_union_job",
+    "category": "career",
+    "lens": "opportunity",
+    "text": "You find a unionized job with steady pay growth.",
+    "effect": {
+      "type": "recurring",
+      "amount": 10000
+    },
+    "blocksIf": {
+      "employed": true
+    },
+    "setsFlags": {
+      "employed": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "family_down_payment_gift",
+    "category": "family",
+    "lens": "support",
+    "text": "Your parents gift you $10,000 for a home down payment.",
+    "effect": {
+      "type": "fixed",
+      "amount": 10000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "family_inherit_property",
+    "category": "family",
+    "lens": "support",
+    "text": "You inherit a small property from a relative.",
+    "effect": {
+      "type": "fixed",
+      "amount": 25000
+    },
+    "blocksIf": {
+      "ownsHome": true
+    },
+    "setsFlags": {
+      "ownsHome": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "family_no_help",
+    "category": "family",
+    "lens": "disruption",
+    "text": "You receive no family help and pay all bills yourself.",
+    "effect": {
+      "type": "fixed",
+      "amount": -5000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "family_cover_loans",
+    "category": "family",
+    "lens": "support",
+    "text": "Your parents cover your student loan payments.",
+    "effect": {
+      "type": "fixed",
+      "amount": 15000
+    },
+    "status": "approved",
+    "requires": {
+      "hasLoans": true
+    },
+    "setsFlags": {
+      "hasLoans": false
+    }
+  },
+  {
+    "id": "family_move_back_home",
+    "category": "family",
+    "lens": "support",
+    "text": "You move back home for a year to save money.",
+    "effect": {
+      "type": "fixed",
+      "amount": 5000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "ownsHome": true
+    }
+  },
+  {
+    "id": "family_support_parents",
+    "category": "family",
+    "lens": "disruption",
+    "text": "You financially support your parents.",
+    "effect": {
+      "type": "fixed",
+      "amount": -10000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "family_emergency",
+    "category": "family",
+    "lens": "disruption",
+    "text": "A family emergency drains your savings.",
+    "effect": {
+      "type": "fixed",
+      "amount": -20000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "family_wedding_help",
+    "category": "family",
+    "lens": "support",
+    "text": "Your partner's family helps pay your wedding expenses.",
+    "effect": {
+      "type": "fixed",
+      "amount": 5000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "married": true
+    },
+    "setsFlags": {
+      "married": true
+    }
+  },
+  {
+    "id": "health_medical_emergency",
+    "category": "health",
+    "lens": "disruption",
+    "text": "You have a medical emergency; the bill is $10,000.",
+    "effect": {
+      "type": "fixed",
+      "amount": -10000
+    },
+    "repeatable": true,
+    "status": "approved"
+  },
+  {
+    "id": "health_insurance",
+    "category": "health",
+    "lens": "support",
+    "text": "You have comprehensive health insurance that covers costs.",
+    "effect": {
+      "type": "fixed",
+      "amount": 5000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "health_mental_leave",
+    "category": "health",
+    "lens": "disruption",
+    "text": "You face mental-health challenges and take unpaid leave.",
+    "effect": {
+      "type": "fixed",
+      "amount": -8000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "health_stay_healthy",
+    "category": "health",
+    "lens": "opportunity",
+    "text": "You stay healthy and active, reducing health costs.",
+    "effect": {
+      "type": "fixed",
+      "amount": 5000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "health_car_accident",
+    "category": "health",
+    "lens": "disruption",
+    "text": "You're in a car accident; repair costs $4,000.",
+    "effect": {
+      "type": "fixed",
+      "amount": -4000
+    },
+    "repeatable": true,
+    "status": "approved",
+    "setsFlags": {
+      "hadAccident": true
+    }
+  },
+  {
+    "id": "health_natural_disaster",
+    "category": "health",
+    "lens": "disruption",
+    "text": "Your home is damaged by a natural disaster.",
+    "effect": {
+      "type": "fixed",
+      "amount": -15000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "health_disability_benefits",
+    "category": "health",
+    "lens": "support",
+    "text": "You qualify for disability benefits after an accident.",
+    "effect": {
+      "type": "fixed",
+      "amount": 8000
+    },
+    "status": "approved",
+    "requires": {
+      "hadAccident": true
+    }
+  },
+  {
+    "id": "health_gap_year",
+    "category": "health",
+    "lens": "disruption",
+    "text": "You take a gap year to travel and lose some income.",
+    "effect": {
+      "type": "fixed",
+      "amount": -3000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_invest_early",
+    "category": "wealth",
+    "lens": "opportunity",
+    "text": "You start investing early, gaining +$5,000 per turn.",
+    "effect": {
+      "type": "recurring",
+      "amount": 5000
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_buy_home",
+    "category": "wealth",
+    "lens": "opportunity",
+    "text": "You buy a home that appreciates in value.",
+    "effect": {
+      "type": "fixed",
+      "amount": 20000
+    },
+    "blocksIf": {
+      "ownsHome": true
+    },
+    "setsFlags": {
+      "ownsHome": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_rent_long_term",
+    "category": "wealth",
+    "lens": "disruption",
+    "text": "You rent long-term and build no equity.",
+    "effect": {
+      "type": "fixed",
+      "amount": -5000
+    },
+    "blocksIf": {
+      "ownsHome": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_divorce",
+    "category": "wealth",
+    "lens": "disruption",
+    "text": "You divorce and split your assets.",
+    "effect": {
+      "type": "halve"
+    },
+    "requires": {
+      "married": true
+    },
+    "setsFlags": {
+      "married": false
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_marry_debt",
+    "category": "wealth",
+    "lens": "disruption",
+    "text": "You marry a partner with significant debt.",
+    "effect": {
+      "type": "fixed",
+      "amount": -10000
+    },
+    "blocksIf": {
+      "married": true
+    },
+    "setsFlags": {
+      "married": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_marry_savings",
+    "category": "wealth",
+    "lens": "opportunity",
+    "text": "You marry a partner who is debt-free with savings.",
+    "effect": {
+      "type": "fixed",
+      "amount": 10000
+    },
+    "blocksIf": {
+      "married": true
+    },
+    "setsFlags": {
+      "married": true
+    },
+    "status": "approved"
+  },
+  {
+    "id": "wealth_child_costs",
+    "category": "wealth",
+    "lens": "disruption",
+    "text": "You have a child, and childcare costs $5,000.",
+    "effect": {
+      "type": "fixed",
+      "amount": -5000
+    },
+    "status": "approved",
+    "blocksIf": {
+      "hasChild": true
+    },
+    "setsFlags": {
+      "hasChild": true
+    }
+  },
+  {
+    "id": "wealth_loan_forgiveness",
+    "category": "wealth",
+    "lens": "support",
+    "text": "You receive loan forgiveness through public service.",
+    "effect": {
+      "type": "fixed",
+      "amount": 20000
+    },
+    "status": "approved",
+    "requires": {
+      "hasLoans": true
+    },
+    "setsFlags": {
+      "hasLoans": false
+    }
+  }
+]

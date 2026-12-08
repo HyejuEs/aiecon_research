@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest';
+import cardsJson from '../src/data/cards.json';
+import { CardPool } from '../src/engine/CardPool';
+import { Game } from '../src/engine/Game';
+import type { CardData } from '../src/engine/types';
+import { ApiError, type SessionApi } from '../src/net/SessionApi';
+import type { RemovalChoice } from '../src/shared/api';
+import { SessionError, SessionStore } from './sessions';
+
+function localApi(store: SessionStore): SessionApi {
+  const wrap = async <T>(fn: () => T): Promise<T> => {
+    try {
+      return fn();
+    } catch (error) {
+      if (error instanceof SessionError) throw new ApiError(error.code, error.message);
+      throw error;
+    }
+  };
+  return {
+    createSession: (input) => wrap(() => store.createSession(input)),
+    publicStatus: (code) => wrap(() => store.publicStatus(code)),
+    join: (code, name) => wrap(() => store.join(code, name)),
+    playerView: (p) => wrap(() => store.playerView(p.code, p.playerId, p.token)),
+    saveProgress: (p, round, progress) => wrap(() => store.saveProgress(p.code, p.playerId, p.token, round, progress)),
+    requestRedraw: (p, input) => wrap(() => store.requestRedraw(p.code, p.playerId, p.token, input)),
+    acknowledgeRedraw: (p, id) => wrap(() => store.acknowledgeRedraw(p.code, p.playerId, p.token, id)),
+    submitRemoval: (p, choice) => wrap(() => store.submitRemoval(p.code, p.playerId, p.token, choice)),
+    setRemovalRound: (t, round) => wrap(() => store.setRemovalRound(t.code, t.teacherKey, round)),
+    teacherView: (t) => wrap(() => store.teacherView(t.code, t.teacherKey)),
+    startRound: (t, round) => wrap(() => store.startRound(t.code, t.teacherKey, round)),
+    setJoinLocked: (t, locked) => wrap(() => store.setJoinLocked(t.code, t.teacherKey, locked)),
+    closeSession: (t) => wrap(() => store.closeSession(t.code, t.teacherKey)),
+    kickPlayer: (t, id) => wrap(() => store.kickPlayer(t.code, t.teacherKey, id)),
+    decideRedraw: (t, id, approve) => wrap(() => store.decideRedraw(t.code, t.teacherKey, id, approve)),
+    reflect: async () => {
+      throw new Error('not used');
+    },
+    aiStatus: async () => ({ available: false, model: 'none' }),
+  };
+}
+
+const newGame = (store: SessionStore) =>
+  new Game(CardPool.fromData(cardsJson as unknown as CardData[]), { pollIntervalMs: 1000 }, localApi(store));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+async function classOf(names: string[]) {
+  const store = new SessionStore();
+  const teacher = newGame(store);
+  await teacher.createSession({ maxStudents: 20, redrawMode: 'off' });
+  const students: Game[] = [];
+  for (const name of names) {
+    const game = newGame(store);
+    await game.joinSession(teacher.teacherSession!.code, name);
+    students.push(game);
+  }
+  await teacher.startRound(1);
+  for (const game of students) {
+    await game.poll();
+    for (let turn = 0; turn < game.totalTurns; turn += 1) {
+      game.drawCard();
+      game.nextTurn();
+    }
+  }
+  await settle();
+  for (const game of [teacher, ...students]) await game.poll();
+  return { store, teacher, students };
+}
+
+describe('remove-one-card activity: server rules', () => {
+  it('only the instructor opens it, and only for a round that has been played', async () => {
+    const store = new SessionStore();
+    const { code, teacherKey } = store.createSession({ maxStudents: 3, redrawMode: 'off' });
+    expect(() => store.setRemovalRound(code, 'wrong', 1)).toThrow(SessionError);
+    expect(() => store.setRemovalRound(code, teacherKey, 1)).toThrow(SessionError); // still in the lobby
+    store.join(code, 'Ana');
+    store.startRound(code, teacherKey, 1);
+    expect(store.setRemovalRound(code, teacherKey, 1).removalRound).toBe(1);
+    expect(() => store.setRemovalRound(code, teacherKey, 2)).toThrow(SessionError); // round 2 not opened
+    expect(store.setRemovalRound(code, teacherKey, null).removalRound).toBeNull();
+  });
+
+  it('rejects an answer when the activity is closed, the round is unfinished, or the data is malformed', () => {
+    const store = new SessionStore();
+    const { code, teacherKey } = store.createSession({ maxStudents: 3, redrawMode: 'off' });
+    const ana = store.join(code, 'Ana');
+    store.startRound(code, teacherKey, 1);
+    const choice: RemovalChoice = {
+      round: 1, turn: 1, cardText: 'x', category: 'career', lens: 'disruption', cardChange: -5,
+      trajectoryBefore: [1, 2, 3, 4, 5], trajectoryAfter: [1, 2, 3, 4, 5], droppedTexts: [], note: '',
+    };
+    expect(() => store.submitRemoval(code, ana.playerId, ana.token, choice)).toThrow(SessionError); // closed
+    store.setRemovalRound(code, teacherKey, 1);
+    expect(() => store.submitRemoval(code, ana.playerId, ana.token, choice)).toThrow(SessionError); // not finished
+    store.saveProgress(code, ana.playerId, ana.token, 1, { actions: [], trajectory: [1, 2, 3, 4, 5], cards: [], redraws: [], done: true });
+    expect(() => store.submitRemoval(code, ana.playerId, ana.token, { ...choice, trajectoryAfter: [1] })).toThrow(SessionError);
+    store.submitRemoval(code, ana.playerId, ana.token, choice);
+    expect(store.teacherView(code, teacherKey).players[0].removals[1]?.cardText).toBe('x');
+  });
+});
+
+describe('remove-one-card activity: student flow', () => {
+  it('shows the class answers only after the student has answered, anonymously', async () => {
+    const { teacher, students } = await classOf(['Ana', 'Ben', 'Cy']);
+    await teacher.setRemovalRound(1);
+    for (const game of students) await game.poll();
+    expect(students[0].canOpenRemoval).toBe(true);
+    expect(students[0].classRemovals).toHaveLength(0);
+
+    const [ana, ben] = students;
+    await ana.submitRemoval(1, 1, 'the loan card hurt');
+    expect(ana.classRemovals).toHaveLength(1); // only her own so far
+    await ben.submitRemoval(1, 2, '');
+    await ana.poll();
+    expect(ana.classRemovals).toHaveLength(2);
+    expect(ana.classRemovals.filter((entry) => entry.self)).toHaveLength(1);
+    expect(JSON.stringify(ana.classRemovals)).not.toContain('Ben');
+
+    await teacher.poll();
+    const names = teacher.instructorView!.players.filter((player) => player.removals[1]).map((player) => player.name);
+    expect(names.sort()).toEqual(['Ana', 'Ben']);
+  });
+
+  it('previews a removal without sending anything, and lets the student change the answer', async () => {
+    const { teacher, students } = await classOf(['Ana', 'Ben']);
+    await teacher.setRemovalRound(1);
+    await students[0].poll();
+    const preview = students[0].previewRemoval(1, 2)!;
+    expect(preview.after).toHaveLength(preview.before.length);
+    expect(preview.after[1]).toBe(preview.before[1]);
+    expect(students[0].myRemoval).toBeNull();
+    await students[0].submitRemoval(1, 2, 'first');
+    await students[0].submitRemoval(1, 3, 'second');
+    expect(students[0].myRemoval?.turn).toBe(3);
+    expect(students[0].classRemovals).toHaveLength(1);
+  });
+
+  it('builds class lines labeled with the names students typed, marking the viewer', async () => {
+    const { students } = await classOf(['Ana', 'Ben', 'Cy']);
+    const lines = students[1].classLines(1);
+    expect(lines).toHaveLength(3);
+    expect(lines.filter((line) => line.self).map((line) => line.label)).toEqual(['Ben (you)']);
+    expect(lines.every((line) => line.done && line.values.length === 5)).toBe(true);
+    expect(lines.filter((line) => !line.self).map((line) => line.label)).toEqual(['Ana', 'Cy']);
+  });
+
+  it('gives the instructor named lines', async () => {
+    const { teacher } = await classOf(['Ana', 'Ben']);
+    expect(teacher.teacherLines(1).map((line) => line.label).sort()).toEqual(['Ana', 'Ben']);
+  });
+});

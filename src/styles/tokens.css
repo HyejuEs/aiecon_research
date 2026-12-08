@@ -1,0 +1,62 @@
+/*
+ * Design tokens (mirrors the Figma "UGA Tokens" variables and text styles).
+ * Change a value here and every component updates.
+ */
+:root {
+  /* Brand: UGA red and black */
+  --color-brand-red: #ba0c2f;
+  --color-brand-red-dark: #8c0a24;
+  --color-brand-red-tint: #fbe9ed;
+  --color-black: #000000;
+
+  /* Neutrals */
+  --color-ink: #1b1b1b;
+  --color-ink-muted: #5f5a55;
+  --color-line: #e3dfd8;
+  --color-line-strong: #c9c3b9;
+  --color-bg: #f6f3ee;
+  --color-surface: #ffffff;
+  --color-band: #e9e4dc;
+  --color-white: #ffffff;
+
+  /* Semantic */
+  --color-positive: #1b7f4b;
+  --color-negative: var(--color-brand-red);
+
+  /* Card categories */
+  --color-cat-education: #2563c7;
+  --color-cat-career: #1b7f4b;
+  --color-cat-family: #7b3fa0;
+  --color-cat-health: #c2410c;
+  --color-cat-wealth: #f5b800;
+
+  /* Student line colors for the class chart (distinct hues, plus marker shapes and dash patterns) */
+  --series-1: #1b7f8a;
+  --series-2: #d9822b;
+  --series-3: #2a56c6;
+  --series-4: #7b3fa0;
+  --series-5: #8a8a1a;
+  --series-6: #c2417a;
+  --series-7: #3f8f3a;
+  --series-8: #6b4f3a;
+  --series-9: #4a6b8a;
+
+  /* Typography */
+  --font-display: 'Montserrat', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-button: 16px;
+
+  /* Chunky "hard shadow" edges (Duolingo-style) */
+  --shadow-card: 0 4px 0 var(--color-line);
+  --shadow-button-primary: 0 4px 0 var(--color-brand-red-dark);
+  --shadow-button-secondary: 0 4px 0 var(--color-line-strong);
+  --shadow-button-dark: 0 4px 0 #3a3a3a;
+
+  /* Layout */
+  --page-padding: 32px;
+  --gap: 24px;
+}

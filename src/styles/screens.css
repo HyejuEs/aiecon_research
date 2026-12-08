@@ -1,0 +1,14 @@
+/* Screen-level layouts only. Component looks live in components.css. */
+.join-screen { display: flex; flex-direction: column; gap: 20px; padding-top: 24px; }
+.access-code { font-family: var(--font-display); font-weight: 800; font-size: 40px; letter-spacing: 0.12em; }
+.play-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; }
+.results-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--gap); align-items: start; }
+/* Your cards beside the class chart (extra class makes it win over .results-grid). */
+.results-grid.results-grid--cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.results-grid--cards > * { min-width: 0; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+
+@media (max-width: 760px) {
+  .play-grid, .results-grid, .results-grid.results-grid--cards, .compare-grid { grid-template-columns: 1fr; }
+  :root { --page-padding: 16px; }
+}
